@@ -1,0 +1,735 @@
+{
+  "name": "1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "business",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -736,
+        112
+      ],
+      "id": "3a6ed5ca-ca30-4d7a-bac7-d1f4db8722e7",
+      "name": "Webhook",
+      "webhookId": "36572726-0fc0-4c3e-aaeb-7dcf41e36135"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Business Supervisor.\n\nCustomer:\n{{ $json.body.customer }}\n\nMessage:\n{{ $json.body.message }}\n\nClassify the customer's message into ONLY ONE category:\n\n- Sales\n- Support\n- Finance\n- Inventory\n\nGenerate a reply suitable for the customer.\n\nSet priority to High.\n\nReturn ONLY valid JSON matching the required schema.\n\nDo not add explanations.\nDo not use markdown.\nDo not wrap the JSON in ```json.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -528,
+        112
+      ],
+      "id": "a22e088f-5abc-40b0-8de5-2d86a197b4b4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -656,
+        320
+      ],
+      "id": "c0e6f098-8354-473c-a0c1-ed0db26a6a33",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3TKghbSi5U0Jqo2A",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "962cbb83-b4fa-4824-9913-48d24130dcc7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "541b2159-c8e6-4486-87e0-def6ee05ace6",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6aaea060-d9bd-4d50-897a-d4fbaf371452",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Finance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "046cec40-abf0-4dfe-99a0-623206eac10c",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Inventory",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        128
+      ],
+      "id": "74eabe06-662b-44f1-bf38-3f233472fc21",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Sales\",\n  \"reply\": \"Hello Rahul, thank you for your interest. Our sales team will contact you shortly.\",\n  \"priority\": \"High\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        320
+      ],
+      "id": "4be0ae8c-4800-4566-a741-2db76d25c3bb",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI",
+          "mode": "list",
+          "cachedResultName": "Business_FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sales",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7b62e7e6-312c-4674-a615-eb8d46c4fb07",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uUMjR0iYDPIZ7ymo",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Business Supervisor.\n\nCustomer:\n{{ $json.body.customer }}\n\nMessage:\n{{ $json.body.message }}\n\nClassify the message into ONLY ONE category:\n\n- Sales\n- Support\n- Finance\n- Inventory\n\nReturn ONLY valid JSON:\n\n{\n  \"category\": \"\",\n  \"reply\": \"\",\n  \"priority\": \"High\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a9a0373f-8244-477e-891d-b24b77448aa8",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        112
+      ],
+      "id": "bd34211c-9084-4293-a07e-46b157ac142b",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3TKghbSi5U0Jqo2A",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI",
+          "mode": "list",
+          "cachedResultName": "Business_FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1780586869,
+          "mode": "list",
+          "cachedResultName": "Support",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit#gid=1780586869"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        176
+      ],
+      "id": "d4becfae-fe75-4ff0-bb99-286fa642e071",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uUMjR0iYDPIZ7ymo",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Business FAQ Assistant.\n\nYour job is to answer the customer's question using ONLY the Support FAQ data retrieved from Google Sheets.\n\nCustomer Question:\n{{ $('Webhook').first().json.body.message }}\n\nSupport FAQ Data:\n{{ JSON.stringify($input.all(), null, 2) }}\n\nInstructions:\n\n1. Read all the Support FAQ rows.\n2. Compare the customer's question with each FAQ Question.\n3. Find the closest matching question.\n4. Return ONLY the corresponding Answer.\n5. Do not create your own answer.\n6. Do not explain your reasoning.\n7. If no suitable FAQ is found, return exactly:\n\nSorry, I couldn't find an answer. Our support team will contact you shortly.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        176
+      ],
+      "id": "3e4046b1-4ac1-44eb-a943-d1110751ec0c",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        288
+      ],
+      "id": "06421576-67e0-4780-a671-200e682f7dbb",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3TKghbSi5U0Jqo2A",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI",
+          "mode": "list",
+          "cachedResultName": "Business_FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 998400746,
+          "mode": "list",
+          "cachedResultName": "Finance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit#gid=998400746"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        32,
+        336
+      ],
+      "id": "9e976346-b709-4358-a17b-7cf68b7deb1f",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uUMjR0iYDPIZ7ymo",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Business FAQ Assistant.\n\nYour job is to answer the customer's finance-related question using ONLY the Finance FAQ data retrieved from Google Sheets.\n\nCustomer Question:\n{{ $('Webhook').item.json.body.message }}\n\nFinance FAQ Data:\n{{ JSON.stringify($input.all(), null, 2) }}\n\nInstructions:\n\n1. Read all Finance FAQ rows carefully.\n2. Compare the customer's question with each FAQ question.\n3. Find the closest matching Finance FAQ.\n4. Return ONLY the corresponding Answer.\n5. Do NOT generate your own answer.\n6. Do NOT explain your reasoning.\n7. Do NOT mention the FAQ data.\n8. If no suitable FAQ is found, reply exactly:\n\nSorry, I couldn't find an answer. Our finance team will contact you shortly.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        384
+      ],
+      "id": "20dd27e6-222a-4aa6-b25c-8016c5577d8b",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        496
+      ],
+      "id": "0110c8e0-2b51-4984-beb5-0863c6d1bda7",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3TKghbSi5U0Jqo2A",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI",
+          "mode": "list",
+          "cachedResultName": "Business_FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2126123382,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-hESScMU0YQ-cLwDi49GtNpHu7e_rruZsYeC5AFp3pI/edit#gid=2126123382"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        32,
+        560
+      ],
+      "id": "89e84c77-97ab-4f82-a8da-94ee71a9fe61",
+      "name": "Get row(s) in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uUMjR0iYDPIZ7ymo",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Business FAQ Assistant.\n\nYour job is to answer the customer's inventory-related question using ONLY the Inventory FAQ data retrieved from Google Sheets.\n\nCustomer Question:\n{{ $('Webhook').item.json.body.message }}\n\nInventory FAQ Data:\n{{ JSON.stringify($input.all(), null, 2) }}\n\nInstructions:\n\n1. Read all Inventory FAQ rows carefully.\n2. Compare the customer's question with each FAQ question.\n3. Find the closest matching Inventory FAQ.\n4. Return ONLY the corresponding Answer.\n5. Do NOT generate your own answer.\n6. Do NOT explain your reasoning.\n7. Do NOT mention the FAQ data.\n8. If no suitable FAQ is found, reply exactly:\n\nSorry, I couldn't find the requested inventory information. Our inventory team will contact you shortly.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        160,
+        560
+      ],
+      "id": "4763f5f7-8593-4884-be73-aace5dd34c29",
+      "name": "AI Agent4"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        672
+      ],
+      "id": "0ffc0fa2-cae4-4bb7-b92e-400ead6cf3c9",
+      "name": "Google Gemini Chat Model4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3TKghbSi5U0Jqo2A",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        0
+      ],
+      "id": "e63cc211-d5b6-40c3-8270-18fe008ee143",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        176
+      ],
+      "id": "72378482-39fc-494f-95d8-99f47713d745",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        384
+      ],
+      "id": "934d7a9f-d737-460d-af7c-e53f100cee72",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        560
+      ],
+      "id": "6104eefe-72fd-4d4a-ae3a-0ffdb63429ec",
+      "name": "Respond to Webhook3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent4": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "50828a42-e28a-46b8-bcb9-dac38ded8393",
+  "meta": {
+    "instanceId": "58ecd330ec46ab5a488a26bae9bc48517e1c082c5b5824454437812f0ff0f53e"
+  },
+  "nodeGroups": [],
+  "id": "C7wNvBtlp2UxgwnR",
+  "tags": []
+}
