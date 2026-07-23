@@ -1,1 +1,1 @@
-this is is a automation  of hte n8n
+this is is a automation  of the n8n
